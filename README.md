@@ -12,11 +12,14 @@ use without Vue (model, geometry, undoable operations, SVG export).
   auto-fitting text, titles and text, frames that carry their contents,
   connectors (straight, elbow, curve; arrows, labels, dashed) attached to
   objects, emoji, pen and marker strokes.
+- **Quick connect (as in Miro):** dots beside a sticky, shape, text or frame
+  — click for a connected copy next to it, ready for typing; drag to another
+  object to connect, or to empty space to drop a connected copy there.
 - **Editing:** pan and zoom, marquee and shift selection, move with snapping
   guides, resize and rotate (one object or a group), in-place text editing,
   align and distribute, frame a selection, stacking order, duplicate,
   copy and paste, lock, undo and redo, keyboard shortcuts.
-- **Views:** minimap, fit to screen, light and dark themes (the page's
+- **Views:** minimap, show everything, light and dark themes (the page's
   `data-theme` / `data-color-mode`), read-only viewer.
 - **Export:** PNG, SVG and JSON — the export uses the same renderer as the
   screen.
@@ -93,7 +96,8 @@ const { svg } = boardToSvg(board)
 | V, H, N, S, T, F, L, E, P, M, X | Select, hand, sticky, shape, text, frame, connector, emoji, pen, marker, eraser |
 | Double click | New sticky; on an object — edit its text |
 | Space + drag, wheel | Pan; Ctrl/⌘ + wheel or pinch — zoom |
-| Shift + 1 | Fit to screen |
+| Shift + 1 | Show everything |
+| Alt + arrow | Quick connect: a connected copy of the selected object on that side |
 | Ctrl/⌘ + Z, Shift + Ctrl/⌘ + Z | Undo, redo |
 | Ctrl/⌘ + A, D, C, X, V | Select all, duplicate, copy, cut, paste |
 | Ctrl/⌘ + ], [ | Bring to front, send to back |

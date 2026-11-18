@@ -9,6 +9,8 @@ export interface BoardLabels {
   title: string; h2: string; body: string; fill: string; stroke: string; dashed: string
   straight: string; elbow: string; curve: string; startArrow: string; endArrow: string
   frameTitle: string; emptyHint: string; locked: string
+  /** The quick-connect dots beside an object. */
+  quickConnect: string
   shapes: Record<string, string>
 }
 
@@ -23,6 +25,7 @@ const en: BoardLabels = {
   title: 'Title', h2: 'Heading', body: 'Text', fill: 'Fill', stroke: 'Line', dashed: 'Dashed',
   straight: 'Straight', elbow: 'Elbow', curve: 'Curve', startArrow: 'Start arrow', endArrow: 'End arrow',
   frameTitle: 'Frame', emptyHint: 'Double-click to add a sticky note, or pick a tool on the left', locked: 'Locked',
+  quickConnect: 'Click to add a connected copy, drag to connect (Alt + arrow)',
   shapes: { rect: 'Rectangle', rounded: 'Rounded rectangle', ellipse: 'Ellipse', diamond: 'Diamond', triangle: 'Triangle', parallelogram: 'Parallelogram', hexagon: 'Hexagon', star: 'Star' },
 }
 
@@ -37,6 +40,7 @@ const ru: BoardLabels = {
   title: 'Заголовок', h2: 'Подзаголовок', body: 'Текст', fill: 'Заливка', stroke: 'Линия', dashed: 'Пунктир',
   straight: 'Прямая', elbow: 'Ломаная', curve: 'Кривая', startArrow: 'Стрелка в начале', endArrow: 'Стрелка в конце',
   frameTitle: 'Блок', emptyHint: 'Двойной щелчок — новый стикер; инструменты — слева', locked: 'Закреплено',
+  quickConnect: 'Щелчок — добавить связанную копию, перетаскивание — соединить (Alt + стрелка)',
   shapes: { rect: 'Прямоугольник', rounded: 'Скруглённый', ellipse: 'Эллипс', diamond: 'Ромб', triangle: 'Треугольник', parallelogram: 'Параллелограмм', hexagon: 'Шестиугольник', star: 'Звезда' },
 }
 

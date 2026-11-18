@@ -41,7 +41,7 @@
 | Form | S | Klicken für die Standardgröße oder ziehen; erneuter Klick auf das Werkzeug für die acht Arten. |
 | Text | T | Klicken und tippen: Titel, Überschrift oder Text. |
 | Frame | F | Klicken oder ziehen. In einen Frame abgelegte Objekte bewegen sich mit ihm. |
-| Connector | L | Von einem Objekt (oder von irgendwo) zu einem anderen ziehen; Enden heften sich an Objekte. |
+| Connector (Pfeil) | L | Von einem Objekt (oder von irgendwo) zu einem anderen ziehen; Enden heften sich an Objekte. Schneller: die Punkte neben einem Objekt (unten). |
 | Emoji | E | Eines auswählen, dann zum Platzieren klicken. |
 | Stift | P | Zeichnen; erneuter Klick auf das Werkzeug für Farben und Breiten. |
 | Marker | M | Ein breiter, halbtransparenter Strich. |
@@ -53,10 +53,19 @@
   Objekten ein (Alt gedrückt halten für freies Verschieben). Pfeiltasten
   verschieben um 1, mit Shift um 10.
 - **Größe ändern** mit den Griffen (Shift behält die Proportionen bei),
-  **drehen** mit dem runden Griff oben (Shift rastet in 15°-Schritten ein).
+  **drehen** mit dem runden Griff an der oberen rechten Ecke (Shift rastet
+  in 15°-Schritten ein).
   Eine Gruppe wird als Ganzes skaliert.
 - **Text:** Doppelklick oder Enter. Escape oder Ctrl/⌘ + Enter beendet.
 - **Connectors:** einen Endgriff ziehen, um ihn neu anzuheften.
+- **Schnell verbinden:** Eine ausgewählte (oder überfahrene) Haftnotiz,
+  Form, ein Text oder Frame zeigt neben jeder Seite einen Punkt. Ein Klick
+  auf einen Punkt legt eine leere Kopie des Objekts (gleiche Art, Größe und
+  Farbe) neben diese Seite, mit einem Pfeil verbunden und bereit zum Tippen;
+  freie Plätze haben Vorrang. Einen Punkt auf ein anderes Objekt ziehen
+  verbindet beide (über die zugewandte Seite), auf eine leere Stelle legt die
+  verbundene Kopie dort ab. Jeweils ein Schritt Rückgängig. Die Tooltips der
+  Werkzeuge nennen ihre Tasten.
 - **Die Leiste über der Auswahl:** Farben, Formart, Füllung und Linie,
   Textstil, Connector-Route und Pfeile, Strichfarbe und -breite, Ausrichten
   und Verteilen (mehrere Objekte), Auswahl in einen Frame fassen, in den
@@ -73,7 +82,8 @@
 | Delete, Backspace | Löschen |
 | Ctrl/⌘ + =, − ; Ctrl/⌘ + Mausrad oder Pinch | Zoom |
 | Mausrad oder Zwei-Finger-Scrollen | Verschieben |
-| Shift + 1 | An Bildschirm anpassen |
+| Shift + 1 | Alles zeigen (die Zielscheiben-Taste unten rechts) |
+| Alt + Pfeiltaste | Schnell verbinden: eine verbundene Kopie des ausgewählten Objekts auf dieser Seite |
 | Escape | Auswahl aufheben, zurück zur Auswahl |
 
 ## Board sperren

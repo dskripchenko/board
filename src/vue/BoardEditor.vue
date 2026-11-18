@@ -9,7 +9,7 @@ import { UidButton, UidTooltip } from '@dskripchenko/ui'
 import {
   AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignStartHorizontal, AlignStartVertical, ArrowDownToLine, ArrowUpToLine, Circle, Copy, Diamond, Download, Eraser, Frame, Hand, Hexagon, Highlighter, Lock, LockOpen, LocateFixed, Map as MapIcon, Pencil, Minus, MousePointer2, MoveUpRight, Plus, Redo2, Smile, Square, Star, StickyNote, Trash2, Triangle, Type, Undo2, LayoutTemplate,
 } from 'lucide-vue-next'
-import type { Board, BoardObject, ConnectorEnd, ConnectorObject, Point, Rect, ShapeKind, StickyColor } from '../model/types'
+import type { Board, BoardObject, ConnectorEnd, ConnectorObject, Point, Rect, ShapeKind, Side, StickyColor } from '../model/types'
 import { STICKY_COLORS } from '../model/types'
 import type { Op } from '../model/ops'
 import { parseBoard, emptyBoard } from '../model/parse'
@@ -21,11 +21,12 @@ import {
   align as alignCmd, bringToFront, createConnector, createObject, deleteObjects, distribute, duplicate, moveObjects, pasteObjects,
   resizeObject, scaleObjects, sendToBack, setProps, withChildren, wrapInFrame, type AlignEdge,
 } from '../edit'
-import { bounds, boardBounds, center, connectorPoints, hitTest, hitsInk, objectsInRect, rotatePoint, shapePath, unionRects, visibleObjects } from '../geometry'
+import { bounds, boardBounds, center, connectorPoints, hitTest, hitsInk, objectsInRect, rotatePoint, shapePath, sidePoint, unionRects, visibleObjects } from '../geometry'
 import { boardToSvg, PALETTE, renderObject, STICKY_FILL, TEXT_STYLE, type SvgNode } from '../render'
 import { snapRect, type Guide } from '../snap'
 import { insertTemplate, listTemplates, type TemplateId } from '../templates'
 import { createInk, smoothPath } from '../ink'
+import { connectSide, connectTo, createConnected, isConnectable, sideNormal, SIDES } from '../connect'
 import { LINE_HEIGHT, wrapLines } from '../text'
 import { toScreen } from '../viewport'
 import { canvasMeasurer } from './measure'
@@ -308,6 +309,8 @@ type Interaction =
   | { kind: 'end'; id: string; which: 'from' | 'to'; cur: Point }
   | { kind: 'draw'; tool: 'pen' | 'marker'; points: Point[] }
   | { kind: 'erase'; ids: Set<string>; last: Point }
+  /** From a quick-connect dot: a click adds a connected copy, a drag connects or drops one. */
+  | { kind: 'quick'; id: string; side: Side; start: Point; cur: Point; moved: boolean }
 
 const inter = shallowRef<Interaction | null>(null)
 const guides = ref<Guide[]>([])
@@ -331,6 +334,57 @@ function endFor(p: Point): ConnectorEnd {
   return { id: t.id }
 }
 
+// ---------- quick connect ----------
+/** Screen px between an object's side and its quick-connect dot (the same at any zoom). */
+const DOT_OFFSET = 20
+/** The object under the pointer that shows quick-connect dots (select tool). */
+const hoverId = ref<string | null>(null)
+/** The copy the last quick connect made: an empty text left unfilled goes with its connector. */
+let quickMade: { id: string; connector: string } | null = null
+
+function updateHover(p: Point, e: PointerEvent): void {
+  if (tool.value !== 'select' || viewOnly.value || spaceDown.value || e.pointerType === 'touch') {
+    hoverId.value = null
+    return
+  }
+  // On a dot: keep the object it belongs to.
+  if ((e.target as Element | null)?.closest?.('[data-handle^="connect-"]')) return
+  const hit = hitTest(board.value, p, 4 / view.value.k)
+  const cur = hoverId.value ? board.value.objects[hoverId.value] : null
+  if (cur && hit?.id !== cur.id && (!hit || hit.type === 'frame' || !isConnectable(hit))) {
+    // Near the hovered object (on the way to its dots): keep it.
+    const r = bounds(cur)
+    const m = (DOT_OFFSET + 12) / view.value.k
+    if (p.x >= r.x - m && p.x <= r.x + r.w + m && p.y >= r.y - m && p.y <= r.y + r.h + m) return
+  }
+  hoverId.value = isConnectable(hit) && !hit.locked ? hit.id : null
+}
+
+/** What a quick-connect drag would attach to: an object, a frame only by its title or edge, no strokes. */
+function quickTarget(p: Point, source: string): BoardObject | null {
+  const t = targetFor(p, source)
+  if (!t || t.type === 'ink') return null
+  if (t.type === 'frame') {
+    const edge = Math.min(p.x - t.x, t.x + t.w - p.x, p.y - t.y, t.y + t.h - p.y)
+    if (p.y > t.y + 28 && edge > 12 / view.value.k) return null
+  }
+  return t
+}
+
+/** A connected copy of the object beside `side` (or centred at `at`), selected and open for typing: one step of history. */
+function quickAdd(id: string, side: Side, at?: Point): void {
+  const made = createConnected(board.value, id, side, at)
+  if (!made) return
+  apply(made.ops)
+  const o = board.value.objects[made.id]
+  if (!o) return
+  quickMade = { id: made.id, connector: made.connector }
+  hoverId.value = null
+  select([made.id])
+  if (!inView(center(o))) vp.centre(center(o), true)
+  nextTick(() => startEdit(made.id))
+}
+
 function onPointerDown(e: PointerEvent): void {
   root.value?.focus({ preventScroll: true })
   if (editing.value) commitText()
@@ -345,7 +399,13 @@ function onPointerDown(e: PointerEvent): void {
     return
   }
   if (e.button !== 0) return
-  const handle = (e.target as Element).closest('[data-handle]')?.getAttribute('data-handle')
+  const handleEl = (e.target as Element).closest('[data-handle]')
+  const handle = handleEl?.getAttribute('data-handle')
+  if (handle?.startsWith('connect-')) {
+    const id = handleEl!.getAttribute('data-id')
+    if (id && board.value.objects[id]) inter.value = { kind: 'quick', id, side: handle.slice(8) as Side, start: p, cur: p, moved: false }
+    return
+  }
   if (handle && !single.value && selectionBox.value) {
     inter.value = { kind: 'scale', ids: [...selection.value], handle: handle as Handle, start: p, box: { ...selectionBox.value }, board: board.value, seq: ++dragSeq }
     return
@@ -440,7 +500,7 @@ function onPointerMove(e: PointerEvent): void {
   cursorWorld = p
   sendPresence()
   const it = inter.value
-  if (!it) return
+  if (!it) return updateHover(p, e)
   switch (it.kind) {
     case 'pan':
       vp.set({ k: view.value.k, x: it.vx + e.clientX - it.startX, y: it.vy + e.clientY - it.startY })
@@ -499,6 +559,11 @@ function onPointerMove(e: PointerEvent): void {
       it.cur = p
       inter.value = { ...it }
       return
+    case 'quick':
+      it.cur = p
+      if (Math.hypot(p.x - it.start.x, p.y - it.start.y) * view.value.k >= 6) it.moved = true
+      inter.value = { ...it }
+      return
     case 'draw': {
       const last = it.points[it.points.length - 1]!
       // Coalesced events give the pen's full resolution.
@@ -549,6 +614,23 @@ function onPointerUp(e: PointerEvent): void {
     apply(created.ops)
   } else if (it.kind === 'erase') {
     if (it.ids.size) apply(deleteObjects(board.value, it.ids))
+  } else if (it.kind === 'quick') {
+    const src = board.value.objects[it.id]
+    if (!src) return
+    if (!it.moved) return quickAdd(it.id, it.side)
+    const target = quickTarget(p, it.id)
+    if (target) {
+      const link = connectTo(board.value, it.id, it.side, target.id)
+      if (link) {
+        apply(link.ops)
+        select([link.id])
+      }
+      return
+    }
+    // Dropped back on the object itself: nothing.
+    const r = bounds(src)
+    if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) return
+    quickAdd(it.id, it.side, p)
   } else if (it.kind === 'end') {
     const c = board.value.objects[it.id] as ConnectorObject | undefined
     if (!c) return
@@ -640,10 +722,12 @@ function commitText(): void {
   const ed = editing.value
   if (!ed) return
   editing.value = null
+  const made = quickMade
+  quickMade = null
   const o = board.value.objects[ed.id]
   if (!o) return
   if (o.type === 'text' && ed.value.trim() === '') {
-    apply(deleteObjects(board.value, [o.id]))
+    apply(deleteObjects(board.value, made?.id === o.id ? [o.id, made.connector] : [o.id]))
     return
   }
   // Nothing changed (e.g. Escape on a new sticky): no undo step.
@@ -827,6 +911,14 @@ function onKey(e: KeyboardEvent): void {
   if (viewOnly.value) return
   if (e.key === 'Delete' || e.key === 'Backspace') return void (e.preventDefault(), del())
   if (e.key === 'Enter' && single.value) return void (e.preventDefault(), startEdit(single.value.id))
+  if (e.altKey && e.key.startsWith('Arrow')) {
+    // Alt + arrow: a connected copy on that side (the keyboard's quick connect).
+    e.preventDefault()
+    const side = ({ ArrowUp: 'top', ArrowRight: 'right', ArrowDown: 'bottom', ArrowLeft: 'left' } as Record<string, Side>)[e.key]
+    const o = single.value
+    if (side && isConnectable(o) && !o.locked) quickAdd(o.id, side)
+    return
+  }
   if (e.key.startsWith('Arrow') && selection.value.length) {
     e.preventDefault()
     const step = e.shiftKey ? 10 : 1
@@ -877,10 +969,27 @@ const handles = computed(() => {
   const keys = o.type === 'text' ? ['e', 'w'] : o.type === 'emoji' ? ['nw', 'ne', 'se', 'sw'] : Object.keys(pts)
   const list = keys.map((id) => ({ id, ...toScreen(view.value, rotatePoint(pts[id]!, c, o.rotation ?? 0)) }))
   if (o.type !== 'frame') {
-    const top = rotatePoint({ x: c.x, y: o.y - 24 / view.value.k }, c, o.rotation ?? 0)
-    list.push({ id: 'rotate', ...toScreen(view.value, top) })
+    // Off the top-right corner: the middle of the top side has the quick-connect dot.
+    const corner = rotatePoint({ x: o.x + o.w + 16 / view.value.k, y: o.y - 16 / view.value.k }, c, o.rotation ?? 0)
+    list.push({ id: 'rotate', ...toScreen(view.value, corner) })
   }
   return list
+})
+
+/** The quick-connect dots: on the hovered object, else on the single selected one. */
+const dots = computed(() => {
+  if (viewOnly.value || editing.value || inter.value || tool.value !== 'select') return []
+  const id = hoverId.value ?? single.value?.id
+  const o = id ? board.value.objects[id] : null
+  if (!isConnectable(o) || o.locked) return []
+  const r = bounds(o)
+  // Too small on screen for four dots around it.
+  if (Math.max(r.w, r.h) * view.value.k < 16) return []
+  return SIDES.map((side) => {
+    const s = toScreen(view.value, sidePoint(r, side))
+    const n = sideNormal(side)
+    return { id: o.id, side, x: s.x + n.x * DOT_OFFSET, y: s.y + n.y * DOT_OFFSET }
+  })
 })
 
 const groupOutline = computed(() => {
@@ -908,6 +1017,32 @@ const preview = computed(() => {
     const r = rectOf(it.start, it.cur)
     const s = toScreen(view.value, r)
     return { kind: it.kind, x: s.x, y: s.y, w: r.w * view.value.k, h: r.h * view.value.k }
+  }
+  if (it.kind === 'quick') {
+    const src = board.value.objects[it.id]
+    if (!src || !it.moved) return null
+    const k = view.value.k
+    const sr = bounds(src)
+    const target = quickTarget(it.cur, it.id)
+    const objects: Record<string, BoardObject> = { [src.id]: src }
+    let to: ConnectorEnd
+    let ghost: Rect | null = null
+    let highlight: Rect | null = null
+    if (target) {
+      highlight = bounds(target)
+      to = { id: target.id, side: connectSide(sr, it.side, highlight) }
+      objects[target.id] = target
+    } else if (!(it.cur.x >= sr.x && it.cur.x <= sr.x + sr.w && it.cur.y >= sr.y && it.cur.y <= sr.y + sr.h)) {
+      // Where the copy would land, centred on the pointer.
+      ghost = { x: it.cur.x - src.w / 2, y: it.cur.y - src.h / 2, w: src.w, h: src.h }
+      to = { id: '$ghost', side: connectSide(sr, it.side, ghost) }
+      objects.$ghost = { ...src, id: '$ghost', ...ghost, rotation: undefined }
+    } else to = { x: it.cur.x, y: it.cur.y }
+    const line = { id: '$preview', type: 'connector', x: 0, y: 0, w: 0, h: 0, z: '', from: { id: src.id, side: it.side }, to, route: 'elbow' } as ConnectorObject
+    const pts = connectorPoints(line, { version: 1, objects }).map((q) => toScreen(view.value, q))
+    const scr = (r: Rect) => ({ ...toScreen(view.value, r), w: r.w * k, h: r.h * k })
+    const end = 'id' in to && to.side ? toScreen(view.value, sidePoint(highlight ?? ghost!, to.side)) : null
+    return { kind: 'quick' as const, d: 'M' + pts.map((q) => `${q.x} ${q.y}`).join(' L'), target: highlight ? scr(highlight) : null, ghost: ghost ? scr(ghost) : null, end }
   }
   if (it.kind === 'connect' || it.kind === 'end') {
     let a: Point
@@ -963,9 +1098,11 @@ const barPos = computed(() => {
   const half = barSize.value.w / 2
   const width = vp.size.value.width
   const x = Math.max(8 + half, Math.min(width - 8 - half, top.x))
+  // Clear of the quick-connect dots and the rotate handle.
+  const gap = isConnectable(single.value) && !single.value.locked ? DOT_OFFSET + 20 : 12
   // Above the selection; below it when there is no room; never off screen.
-  let y = top.y - barSize.value.h - 12
-  if (y < 8) y = Math.min(bottom.y + 12, vp.size.value.height - barSize.value.h - 8)
+  let y = top.y - barSize.value.h - gap
+  if (y < 8) y = Math.min(bottom.y + gap, vp.size.value.height - barSize.value.h - 8)
   return { left: `${x}px`, top: `${Math.max(8, y)}px` }
 })
 watch(
@@ -1088,6 +1225,7 @@ const firstConnector = computed(() => selectedObjects.value.find((o): o is Conne
       @pointermove="onPointerMove"
       @pointerup="onPointerUp"
       @pointercancel="onPointerUp"
+      @pointerleave="hoverId = null"
       @wheel.prevent="onWheel"
       @dblclick="onDblClick"
       @contextmenu.prevent
@@ -1164,6 +1302,38 @@ const firstConnector = computed(() => selectedObjects.value.find((o): o is Conne
             :height="preview.h"
             :class="preview.kind === 'marquee' ? 'bd-marquee' : 'bd-create'"
           />
+          <template v-else-if="preview.kind === 'quick'">
+            <rect
+              v-if="preview.target"
+              :x="preview.target.x - 3"
+              :y="preview.target.y - 3"
+              :width="preview.target.w + 6"
+              :height="preview.target.h + 6"
+              rx="6"
+              class="bd-drop"
+            />
+            <rect
+              v-if="preview.ghost"
+              :x="preview.ghost.x"
+              :y="preview.ghost.y"
+              :width="preview.ghost.w"
+              :height="preview.ghost.h"
+              rx="4"
+              class="bd-create"
+            />
+            <path
+              :d="preview.d"
+              class="bd-connect-line"
+              fill="none"
+            />
+            <circle
+              v-if="preview.end"
+              :cx="preview.end.x"
+              :cy="preview.end.y"
+              r="5"
+              class="bd-connect-end"
+            />
+          </template>
           <template v-else-if="preview.kind === 'line'">
             <rect
               v-if="preview.target"
@@ -1253,6 +1423,29 @@ const firstConnector = computed(() => selectedObjects.value.find((o): o is Conne
             :class="['bd-handle', `bd-handle--${hd.id}`]"
           />
         </template>
+        <g
+          v-for="d in dots"
+          :key="d.side"
+          :data-handle="`connect-${d.side}`"
+          :data-id="d.id"
+          :class="['bd-connect', `bd-connect--${d.side}`]"
+          role="button"
+          :aria-label="L.quickConnect"
+        >
+          <title>{{ L.quickConnect }}</title>
+          <circle
+            :cx="d.x"
+            :cy="d.y"
+            r="12"
+            class="bd-connect-hit"
+          />
+          <circle
+            :cx="d.x"
+            :cy="d.y"
+            r="6"
+            class="bd-connect-dot"
+          />
+        </g>
       </g>
     </svg>
 

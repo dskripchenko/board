@@ -41,7 +41,7 @@ Through a template ref: `fit()`, `select(ids)`, `zoomTo(k)`, `toPng(scale?)`
 | Shape | S | Click for the default size or drag; click the tool again for the eight kinds. |
 | Text | T | Click and type: title, heading or text. |
 | Frame | F | Click or drag. Objects dropped into a frame move with it. |
-| Connector | L | Drag from an object (or anywhere) to another; ends attach to objects. |
+| Connector (arrow) | L | Drag from an object (or anywhere) to another; ends attach to objects. Quicker: the dots beside an object (below). |
 | Emoji | E | Pick one, then click to place. |
 | Pen | P | Draw; click the tool again for colours and widths. |
 | Marker | M | A wide translucent stroke. |
@@ -52,9 +52,17 @@ Through a template ref: `fit()`, `select(ids)`, `zoomTo(k)`, `toPng(scale?)`
 - **Move** by dragging; edges and centres snap to nearby objects (hold Alt
   to move freely). Arrows nudge by 1, with Shift by 10.
 - **Resize** with the handles (Shift keeps proportions), **rotate** with the
-  round handle above (Shift snaps to 15°). A group resizes as a whole.
+  round handle off the top-right corner (Shift snaps to 15°). A group
+  resizes as a whole.
 - **Text:** double click or Enter. Escape or Ctrl/⌘ + Enter finishes.
 - **Connectors:** drag an end handle to re-attach it.
+- **Quick connect:** a selected (or hovered) sticky, shape, text or frame
+  shows a dot beside each side. Click a dot for an empty copy of the object
+  (same kind, size and colour) next to that side, connected by an arrow and
+  ready for typing; free spots are taken first. Drag a dot to another object
+  to connect the two (the side facing the source is used), or to empty space
+  to drop the connected copy there. Each is one step of undo. The tool
+  buttons' tooltips name their keys.
 - **The bar above the selection:** colours, shape kind, fill and line, text
   style, connector route and arrows, stroke colour and width, align and
   distribute (several objects), frame the selection, bring to front, send to
@@ -71,7 +79,8 @@ Through a template ref: `fit()`, `select(ids)`, `zoomTo(k)`, `toPng(scale?)`
 | Delete, Backspace | Delete |
 | Ctrl/⌘ + =, − ; Ctrl/⌘ + wheel or pinch | Zoom |
 | Wheel or two-finger scroll | Pan |
-| Shift + 1 | Fit to screen |
+| Shift + 1 | Show everything (the target button, bottom right) |
+| Alt + arrow | Quick connect: a connected copy of the selected object on that side |
 | Escape | Clear the selection, back to Select |
 
 ## Locking the board

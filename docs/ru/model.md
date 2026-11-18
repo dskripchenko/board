@@ -83,6 +83,8 @@ const { board: next, inverse } = applyOps(board, ops)
 |---|---|
 | `createObject(board, type, at, props?)` | Новый объект с центром в точке, внутри блока под ней, поверх остальных. |
 | `createConnector(board, from, to, props?)` | Связь между двумя концами. |
+| `createConnected(board, id, side, at?)` | Быстрая связь: пустая копия объекта (того же вида, размера, стиля) у стороны `side` — или с центром в `at` — и связь к ней. |
+| `connectTo(board, id, side, target)`, `connectSide(from, side, to)`, `besideRect(board, id, side)` | Связь от стороны к обращённой к ней стороне другого объекта; эта сторона; свободное место у стороны. |
 | `createInk(board, points, style)` | Штрихи из нарисованных точек: упрощаются, делятся после 2 000 точек. |
 | `moveObjects(board, ids, dx, dy)` | Перемещает объекты и содержимое блоков; объекты входят в блок, в который попали. |
 | `resizeObject(board, id, rect)`, `scaleObjects(board, ids, from, to)` | Один объект или группа из одной рамки в другую. |
