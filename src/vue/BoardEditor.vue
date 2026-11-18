@@ -7,7 +7,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, watch } from 'vue'
 import { UidButton, UidTooltip } from '@dskripchenko/ui'
 import {
-  AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignStartHorizontal, AlignStartVertical, ArrowDownToLine, ArrowUpToLine, Circle, Copy, Diamond, Download, Eraser, Frame, Hand, Hexagon, Highlighter, Lock, LockOpen, Map as MapIcon, Pencil, Maximize, Minus, MousePointer2, Plus, Redo2, Smile, Spline, Square, Star, StickyNote, Trash2, Triangle, Type, Undo2, LayoutTemplate,
+  AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignStartHorizontal, AlignStartVertical, ArrowDownToLine, ArrowUpToLine, Circle, Copy, Diamond, Download, Eraser, Frame, Hand, Hexagon, Highlighter, Lock, LockOpen, LocateFixed, Map as MapIcon, Pencil, Minus, MousePointer2, MoveUpRight, Plus, Redo2, Smile, Square, Star, StickyNote, Trash2, Triangle, Type, Undo2, LayoutTemplate,
 } from 'lucide-vue-next'
 import type { Board, BoardObject, ConnectorEnd, ConnectorObject, Point, Rect, ShapeKind, StickyColor } from '../model/types'
 import { STICKY_COLORS } from '../model/types'
@@ -269,7 +269,7 @@ const tools = computed(() => [
   { id: 'shape' as const, icon: shapeIcon(shapeKind.value), label: L.value.shape },
   { id: 'text' as const, icon: Type, label: L.value.text },
   { id: 'frame' as const, icon: Frame, label: L.value.frame },
-  { id: 'connector' as const, icon: Spline, label: L.value.connector },
+  { id: 'connector' as const, icon: MoveUpRight, label: L.value.connector },
   { id: 'emoji' as const, icon: Smile, label: L.value.emoji },
   { id: 'pen' as const, icon: Pencil, label: L.value.pen },
   { id: 'marker' as const, icon: Highlighter, label: L.value.marker },
@@ -1759,7 +1759,7 @@ const firstConnector = computed(() => selectedObjects.value.find((o): o is Conne
           <UidButton
             size="sm"
             variant="ghost"
-            :icon="Maximize"
+            :icon="LocateFixed"
             :aria-label="L.fit"
             @click="fitAll()"
           />

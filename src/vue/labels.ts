@@ -15,7 +15,7 @@ export interface BoardLabels {
 const en: BoardLabels = {
   pen: 'Pen (P)', marker: 'Marker (M)', eraser: 'Eraser (X)', width: 'Width', you: 'you', lockBoard: 'Lock the board', unlockBoard: 'Unlock', boardLocked: 'The board is locked',
   select: 'Select (V)', hand: 'Hand (H)', sticky: 'Sticky note (N)', shape: 'Shape (S)', text: 'Text (T)', frame: 'Frame (F)', connector: 'Connector (L)', emoji: 'Emoji (E)',
-  undo: 'Undo', redo: 'Redo', templates: 'Templates', zoomIn: 'Zoom in', zoomOut: 'Zoom out', fit: 'Fit to screen', minimap: 'Minimap',
+  undo: 'Undo', redo: 'Redo', templates: 'Templates', zoomIn: 'Zoom in', zoomOut: 'Zoom out', fit: 'Show everything (Shift+1)', minimap: 'Minimap',
   exportPng: 'PNG image', exportSvg: 'SVG image', exportJson: 'Board JSON', export: 'Export',
   front: 'Bring to front', back: 'Send to back', duplicate: 'Duplicate', lock: 'Lock', unlock: 'Unlock', delete: 'Delete', wrap: 'Frame selection',
   align: 'Align', alignLeft: 'Align left', alignCenterX: 'Align centre', alignRight: 'Align right', alignTop: 'Align top', alignCenterY: 'Align middle', alignBottom: 'Align bottom',
@@ -28,8 +28,8 @@ const en: BoardLabels = {
 
 const ru: BoardLabels = {
   pen: 'Карандаш (P)', marker: 'Маркер (M)', eraser: 'Ластик (X)', width: 'Толщина', you: 'вы', lockBoard: 'Заблокировать доску', unlockBoard: 'Разблокировать', boardLocked: 'Доска заблокирована',
-  select: 'Выбор (V)', hand: 'Рука (H)', sticky: 'Стикер (N)', shape: 'Фигура (S)', text: 'Текст (T)', frame: 'Блок (F)', connector: 'Связь (L)', emoji: 'Эмодзи (E)',
-  undo: 'Отменить', redo: 'Повторить', templates: 'Шаблоны', zoomIn: 'Приблизить', zoomOut: 'Отдалить', fit: 'Показать всё', minimap: 'Мини-карта',
+  select: 'Выбор (V)', hand: 'Рука (H)', sticky: 'Стикер (N)', shape: 'Фигура (S)', text: 'Текст (T)', frame: 'Блок (F)', connector: 'Стрелка (L)', emoji: 'Эмодзи (E)',
+  undo: 'Отменить', redo: 'Повторить', templates: 'Шаблоны', zoomIn: 'Приблизить', zoomOut: 'Отдалить', fit: 'Показать всё (Shift+1)', minimap: 'Мини-карта',
   exportPng: 'Картинка PNG', exportSvg: 'Картинка SVG', exportJson: 'Доска в JSON', export: 'Экспорт',
   front: 'На передний план', back: 'На задний план', duplicate: 'Дублировать', lock: 'Закрепить', unlock: 'Открепить', delete: 'Удалить', wrap: 'Обернуть в блок',
   align: 'Выровнять', alignLeft: 'По левому краю', alignCenterX: 'По центру', alignRight: 'По правому краю', alignTop: 'По верху', alignCenterY: 'По середине', alignBottom: 'По низу',
