@@ -83,6 +83,8 @@ ebenso kann es ein Skript oder ein Server:
 |---|---|
 | `createObject(board, type, at, props?)` | Ein neues Objekt, zentriert an einem Punkt, im darunterliegenden Frame, ganz oben. |
 | `createConnector(board, from, to, props?)` | Ein Connector zwischen zwei Enden. |
+| `createConnected(board, id, side, at?)` | Schnell verbinden: eine leere Kopie eines Objekts (gleiche Art, Größe, Stil) neben `side` — oder zentriert bei `at` — und ein Connector dorthin. |
+| `connectTo(board, id, side, target)`, `connectSide(from, side, to)`, `besideRect(board, id, side)` | Ein Connector von einer Seite zur zugewandten Seite eines anderen Objekts; diese Seite; der freie Platz neben einer Seite. |
 | `createInk(board, points, style)` | Striche aus gezeichneten Punkten: vereinfacht, ab 2 000 Punkten aufgeteilt. |
 | `moveObjects(board, ids, dx, dy)` | Verschiebt Objekte und den Inhalt von Frames; Objekte treten dem Frame bei, in dem sie landen. |
 | `resizeObject(board, id, rect)`, `scaleObjects(board, ids, from, to)` | Ein Objekt, oder eine Gruppe von einem Rahmen in einen anderen. |

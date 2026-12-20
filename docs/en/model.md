@@ -81,6 +81,8 @@ and so can a script or a server:
 |---|---|
 | `createObject(board, type, at, props?)` | A new object centred at a point, inside the frame under it, on top. |
 | `createConnector(board, from, to, props?)` | A connector between two ends. |
+| `createConnected(board, id, side, at?)` | Quick connect: an empty copy of an object (same kind, size, style) beside `side` — or centred at `at` — and a connector to it. |
+| `connectTo(board, id, side, target)`, `connectSide(from, side, to)`, `besideRect(board, id, side)` | A connector from a side to the facing side of another object; that side; the free spot beside a side. |
 | `createInk(board, points, style)` | Strokes from drawn points: simplified, split past 2 000 points. |
 | `moveObjects(board, ids, dx, dy)` | Moves objects and the contents of frames; objects join the frame they land in. |
 | `resizeObject(board, id, rect)`, `scaleObjects(board, ids, from, to)` | One object, or a group from one box to another. |

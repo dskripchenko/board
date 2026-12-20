@@ -77,6 +77,8 @@ const { board: next, inverse } = applyOps(board, ops)
 |---|---|
 | `createObject(board, type, at, props?)` | 以某点为中心的新对象，位于其下方的框架内，置于最上层。 |
 | `createConnector(board, from, to, props?)` | 两端之间的连接线。 |
+| `createConnected(board, id, side, at?)` | 快速连接：在 `side` 旁（或以 `at` 为中心）创建对象的空白副本（种类、大小、样式相同）及指向它的连接线。 |
+| `connectTo(board, id, side, target)`, `connectSide(from, side, to)`, `besideRect(board, id, side)` | 从一条边连到另一对象朝向它的一边；该边；边旁的空闲位置。 |
 | `createInk(board, points, style)` | 由绘制的点生成笔迹：经过简化，超过 2 000 个点时拆分。 |
 | `moveObjects(board, ids, dx, dy)` | 移动对象及框架内容；对象会加入其落入的框架。 |
 | `resizeObject(board, id, rect)`、`scaleObjects(board, ids, from, to)` | 单个对象，或将一组对象从一个框缩放到另一个框。 |
