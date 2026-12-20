@@ -1,5 +1,11 @@
 # @dskripchenko/board
 
+## 0.4.0
+
+### Minor Changes
+
+- 3198265: Quick connect, as in Miro: a selected (or hovered) sticky, shape, text or frame shows a dot beside each side. A click on a dot adds an empty copy of the object (same kind, size and colour) next to that side, in a free spot, connected by an arrow, selected and open for typing; dragging a dot shows the connector live and connects to the object it is dropped on (by the side facing the source), or drops the connected copy on empty space. Alt + arrow does the same from the keyboard. Each is one step of history and syncs like any change; read-only and locked boards show no dots. In the core: `createConnected`, `connectTo`, `connectSide`, `besideRect`, `isConnectable`, `sideNormal`, `SIDES`, `QUICK_GAP`; `BoardLabels.quickConnect`. The rotate handle moved off the top-right corner to make room for the top dot. The "Show everything" button no longer looks like full screen (a target icon, the tooltip names Shift+1), and the connector tool shows an arrow ("Стрелка (L)" in Russian).
+
 ## 0.3.1
 
 ### Patch Changes
